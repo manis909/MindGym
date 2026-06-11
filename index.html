@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindGym: Level Up Your Brain - Interactive Hackathon Demo</title>
+  <meta name="description" content="Challenge your brain in everyday scenarios where normal people use phones, GPS, or AI. Outsmart the cold, hyper-logical AI Opponent and claim your Cognitive Certificate!">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Canvas for confetti explosions -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    
+    <!-- Header with Stats & Progress -->
+    <header>
+      <div class="logo-section">
+        <h1>🧠 MindGym</h1>
+        <p>Level Up Your Brain • Outsmart the AI</p>
+      </div>
+      
+      <div class="stats-panel">
+        <div class="stat-box difficulty-box" id="header-diff-box">
+          <span class="label">Campaign Tier</span>
+          <span class="value" id="header-diff-val" style="color: var(--neon-cyan);">Easy</span>
+        </div>
+
+        <div class="stat-box level-box" id="header-level-box">
+          <span class="label">Brain Level</span>
+          <span class="value" id="header-level-val">1</span>
+        </div>
+        
+        <div class="stat-box" id="header-title-box">
+          <span class="label">Cognitive Rank</span>
+          <span class="value" id="header-title-val">App-Zombie</span>
+        </div>
+        
+        <div class="xp-tracker" id="header-xp-tracker">
+          <div class="xp-header">
+            <span class="xp-label">Brain XP</span>
+            <span class="xp-val"><span id="header-xp-val">0</span> XP</span>
+          </div>
+          <div class="xp-bar-bg">
+            <div class="xp-bar-fill" id="xp-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Moving Icon Progression Track -->
+    <div id="progress-track" aria-label="Progression Track">
+      <div id="track-line">
+        <div id="track-line-fill"></div>
+      </div>
+      <div class="node" data-level="1" style="left: 5%;">L1</div>
+      <div class="node" data-level="2" style="left: 15%;">L2</div>
+      <div class="node" data-level="3" style="left: 25%;">L3</div>
+      <div class="node" data-level="4" style="left: 35%;">L4</div>
+      <div class="node" data-level="5" style="left: 45%;">L5</div>
+      <div class="node" data-level="6" style="left: 55%;">L6</div>
+      <div class="node" data-level="7" style="left: 65%;">L7</div>
+      <div class="node" data-level="8" style="left: 75%;">L8</div>
+      <div class="node" data-level="9" style="left: 85%;">L9</div>
+      <div class="node" data-level="10" style="left: 95%;">L10</div>
+      <div id="player-icon" class="idle">🧠</div>
+    </div>
+
+    <!-- Main Grid Layout -->
+    <div class="main-layout">
+      
+      <!-- Left Column: Category Selector -->
+      <aside>
+        <h2>Select Category</h2>
+        <nav class="category-list" id="category-list" aria-label="Game categories">
+          <!-- Populated dynamically by app.js -->
+        </nav>
+        
+        <!-- Appears when all 5 scenarios are completed -->
+        <div class="finale-trigger-box" id="finale-trigger-box" style="display: none;">
+          <p>All scenarios completed! Assess your diagnostic results.</p>
+          <button class="btn btn-rose" id="btn-go-finale" style="width: 100%;">
+            View Diagnostic Report 🏆
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Column: Interactive Card Panel -->
+      <main class="playable-card" id="playable-card" aria-live="polite">
+        
+        <!-- STATE: Welcome Screen -->
+        <section class="card-state active" id="state-welcome">
+          <div class="welcome-logo">🧠💪</div>
+          <div class="welcome-info">
+            <h2>Welcome to the MindGym!</h2>
+            <p>
+              In our modern world, we immediately reach for phones, calculators, GPS, or AI assistants to solve everyday challenges.
+            </p>
+            <p>
+              <strong>Your Challenge:</strong> Solve these real-life scenarios using your own organic grey matter. Then, face off against the "AI Opponent" - a cold, technically perfect machine that lacks any human warmth or creativity.
+            </p>
+            <p><em>Follow the 10-level narrative journey. Complete each dilemma to level up and test your brain strength.</em></p>
+            <button class="btn btn-cyan" id="btn-start-journey" style="margin-top: 24px; width: 100%;">
+              Begin Campaign Journey ➔
+            </button>
+          </div>
+        </section>
+
+        <!-- STATE: Question Scenario -->
+        <section class="card-state" id="state-question">
+          <div class="category-badge" id="sc-title">Mental Math</div>
+          <h2 class="scenario-heading" id="sc-description">Loading scenario...</h2>
+          <div class="scenario-context" id="sc-context">Loading context...</div>
+          
+          <!-- Illustration -->
+          <div class="illustration-container">
+            <img src="" alt="Scenario Illustration" class="illustration-img" id="sc-image">
+            <div class="fallback-emoji" id="sc-fallback-emoji" style="display: none;"></div>
+          </div>
+          
+          <!-- Options List (Populated dynamically) -->
+          <div class="options-container" id="sc-options-container"></div>
+        </section>
+
+        <!-- STATE: Side-by-Side Assessment -->
+        <section class="card-state" id="state-assessment">
+          <div class="category-badge" id="comp-title">Mental Math</div>
+          
+          <div class="comparison-grid">
+            <div class="answer-box user-side">
+              <h3>👩‍🦰 Your Answer</h3>
+              <p class="answer-text" id="comp-user-answer"></p>
+            </div>
+            <div class="answer-box ai-side">
+              <h3>🤖 AI Opponent</h3>
+              <p class="answer-text" id="comp-ai-answer"></p>
+            </div>
+          </div>
+          
+          <div class="humanity-checklist-section">
+            <h3>Humanity Check</h3>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+              Review your answer. Check all conditions you satisfied:
+            </p>
+            <div class="checklist-container" id="humanity-checklist-box">
+              <!-- Checkbox questions generated dynamically -->
+            </div>
+          </div>
+          
+          <div class="btn-group">
+            <button class="btn" id="btn-submit-checklist">
+              Analyze Humanity Index 🔍
+            </button>
+          </div>
+        </section>
+
+        <!-- STATE: Verdict Screen -->
+        <section class="card-state" id="state-verdict">
+          <div class="verdict-header">
+            <h3>Humanity Index</h3>
+            <div style="display: flex; align-items: center;">
+              <span class="verdict-score-badge" id="verdict-score-badge">0/3 Human</span>
+              <span class="xp-badge-gain" id="verdict-xp-gain">+0 XP</span>
+            </div>
+          </div>
+          
+          <div class="professor-box">
+            <div class="professor-avatar">👨‍🏫</div>
+            <div class="verdict-content">
+              <h4>Professor Brain's Verdict</h4>
+              <p class="verdict-comment" id="verdict-comment-text"></p>
+            </div>
+          </div>
+          
+          <div class="btn-group">
+            <button class="btn btn-cyan" id="btn-next-scenario">
+              Continue Training ➔
+            </button>
+          </div>
+        </section>
+
+        <!-- STATE: Game Finale -->
+        <section class="card-state" id="state-finale">
+          <div class="category-badge">DIAGNOSTIC FINALE</div>
+          <h2 class="scenario-heading">Cognitive Age Results</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 24px;">
+            Professor Brain has evaluated your organic cognitive metrics relative to AI automation.
+          </p>
+          
+          <div class="finale-grid">
+            <div class="results-display">
+              <div class="age-card">
+                <div class="age-num-label">Calculated Cognitive Age</div>
+                <div class="age-num" id="final-age">--</div>
+                <div class="age-title-label">Rank Title</div>
+                <div class="age-title" id="final-title">App-Zombie</div>
+              </div>
+              
+              <div style="text-align: center; font-size: 20px; font-weight: bold;">
+                Total Humanity Checklist Ticks: <span id="final-score" style="color: var(--neon-cyan);">0/30</span>
+              </div>
+              
+              <div class="input-name-field">
+                <label for="cert-player-name">Name for Certificate Registry</label>
+                <input type="text" id="cert-player-name" placeholder="Enter your name..." maxlength="22">
+              </div>
+            </div>
+            
+            <div class="cert-preview-col">
+              <canvas id="certificate-canvas" width="500" height="500"></canvas>
+              
+              <div style="display: flex; gap: 12px; width: 100%;">
+                <button class="btn btn-cyan" id="btn-download-cert" style="flex: 1;">
+                  💾 Download Image
+                </button>
+                <button class="btn btn-rose" id="btn-tweet-cert" style="flex: 1;">
+                  🐦 Tweet Certificate
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="btn-group" style="margin-top: 36px;">
+            <button class="btn btn-secondary" id="btn-restart-game">
+              Restart Test Session ↺
+            </button>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Toast Level Up notification popup -->
+  <div class="toast-lvl-up" id="level-up-toast" role="alert">
+    🎉 LEVEL UP! BRAIN STRENGTHENED! 🎉
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
